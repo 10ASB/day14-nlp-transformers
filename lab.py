@@ -1,11 +1,25 @@
-# TF-IDF text classification baseline (synthetic examples)
-# Install: pip install scikit-learn
+"""Small synthetic TF-IDF example. Run python lab.py with scikit-learn."""
 from sklearn.pipeline import make_pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
-texts=["win cash now","claim free prize","free cash reward","meeting at noon","project meeting today","send project report"]
-model=make_pipeline(TfidfVectorizer(),MultinomialNB())
-model.fit(texts,[1,1,1,0,0,0])
-pred=model.predict(["free prize","project report"])
-print(pred)
-assert list(pred)==[1,0]
+
+texts = ["win cash now", "claim free prize", "free cash reward",
+         "meeting at noon", "project meeting today", "send project report"]
+model = make_pipeline(TfidfVectorizer(), MultinomialNB()).fit(texts, [1,1,1,0,0,0])
+
+
+def classify(messages):
+    """Return 1 for spam, 0 for ordinary messages and None for no known terms."""
+    if not messages:
+        return []
+    features = model[0].transform(messages)
+    predictions = model[1].predict(features)
+    return [int(label) if count else None
+            for label, count in zip(predictions, features.getnnz(axis=1))]
+
+
+if __name__ == '__main__':
+    result = classify(["free prize", "project report", "", "!!!", "galaxy"])
+    assert result == [1, 0, None, None, None]
+    assert classify([]) == []
+    print(result)
