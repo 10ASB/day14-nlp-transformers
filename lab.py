@@ -10,6 +10,9 @@ model = make_pipeline(TfidfVectorizer(), MultinomialNB()).fit(texts, [1,1,1,0,0,
 
 def classify(messages):
     """Return 1 for spam, 0 for ordinary messages and None for no known terms."""
+    if isinstance(messages, (str, bytes)):
+        raise TypeError("Pass a collection of messages, e.g. [text]")
+    messages = list(messages)
     if not messages:
         return []
     features = model[0].transform(messages)
@@ -23,3 +26,5 @@ if __name__ == '__main__':
     assert result == [1, 0, None, None, None]
     assert classify([]) == []
     print(result)
+    assert classify(iter([])) == []
+    assert classify(iter(["free prize", "unknown"])) == [1, None]
